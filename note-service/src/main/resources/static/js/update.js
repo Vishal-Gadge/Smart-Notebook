@@ -17,12 +17,11 @@ if(button){
             return;
         }
 
-        localStorage.setItem("title",title);
-
         button.disabled = true;
         btnSpinner.style.display = 'inline-block';
 
         if(stage === 'get'){
+            localStorage.setItem("title",title);
             await getNote(button, title);
         }else{
             await updateNote(button);
@@ -77,19 +76,20 @@ async function updateNote(button){
             
         if(response.ok){
             showToast('Note updated successfully','success'); 
-            stage = 'get';               
+            stage = 'get';
+            textDiv.style.display = 'none';   
+            btnText.textContent = 'Get Note';            
         }else{
             showToast('Note was not updated');
         }
     }catch(err){
         console.error(err);
         showToast("Something went wrong, Try again later!");
+        btnText.textContent = 'Get Note';
         return;
     }finally{
         button.disabled = false;
         btnSpinner.style.display = 'none';
-        btnText.textContent = 'Get Note';
-        textDiv.style.display = 'none';
     }    
 }
 

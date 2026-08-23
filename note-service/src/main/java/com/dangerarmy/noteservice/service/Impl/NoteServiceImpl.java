@@ -11,8 +11,10 @@ import com.dangerarmy.noteservice.repository.NoteRepo;
 import com.dangerarmy.noteservice.service.NoteService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,7 +22,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @Slf4j
 public class NoteServiceImpl implements NoteService {
-
+    private final RedisTemplate<String, String> redisTemplate;
     private final NoteRepo noteRepo;
 
     @Override
@@ -66,6 +68,11 @@ public class NoteServiceImpl implements NoteService {
         Note note = noteRepo.findByTitleAndUserId(req.getOldTitle(), userId)
                 .orElseThrow(() -> new NotFoundException("note for that title doesn't exist"));
 
+        redisTemplate.delete("noteByTitleUserId::"+userId + "_" + req.getOldTitle());
+        redisTemplate.delete("noteByTitleUserId::"+userId + "_" + req.getNewTitle());
+        redisTemplate.delete("note::"+note.getId());
+        redisTemplate.delete("allNotes::"+userId);
+
         note.setTitle(req.getNewTitle());
         note.setText(req.getNewText());
         noteRepo.save(note);
@@ -77,5 +84,9 @@ public class NoteServiceImpl implements NoteService {
                 .orElseThrow(() -> new NotFoundException("note with that title doesn't exist"));
 
         noteRepo.delete(note);
+
+        redisTemplate.delete("noteByTitleUserId::"+userId + "_" + title);
+        redisTemplate.delete("note::"+note.getId());
+        redisTemplate.delete("allNotes::"+userId);
     }
 }

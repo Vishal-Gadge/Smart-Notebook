@@ -74,19 +74,19 @@ async function DeleteNote(title, btnText) {
 
         if(response.ok){
             showToast("Note deleted successfully", "success");
+            textLabel.style.display = 'none';
+            showResult.style.display = 'none';
+            btnText.textContent = 'Delete';
+            stage = 'check';
         }else{
             showToast("Something went wrong, Try again later!");
-            return;
+            btnText.textContent = 'Confirm Delete';
         }
     }catch(err){
         console.error(err);
         showToast("Something went wrong, Try again later!");
-        return;
-    }finally{
         btnText.textContent = 'Delete';
-        textLabel.style.display = 'none';
-        showResult.style.display = 'none';
-        stage = 'check';        
+        return;
     }
 }
 
