@@ -27,6 +27,10 @@ public class InternalSecretFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        if(request.getRequestURI().equals("/actuator/health")){
+            filterChain.doFilter(request, response);
+            return;
+        }
         String header = request.getHeader("X-Internal-Secret");
         if(!Objects.equals(secret, header)){
             log.warn("User from {} is trying to access auth service externally",request.getRequestURI());

@@ -1,0 +1,77 @@
+services:
+  - type: pserv
+    name: eureka-server
+    env: java
+    plan: starter
+    rootDir: eureka-server
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/*.jar
+    healthCheckPath: /actuator/health
+
+  - type: pserv
+    name: auth-service
+    env: java
+    plan: starter
+    rootDir: auth-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/*.jar
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: EUREKA_URL
+        value: http://eureka-server:8761/eureka
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: INTERNAL_SECRET
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: SPRING_MAIL_HOST
+        value: smtp.gmail.com
+      - key: SPRING_MAIL_USERNAME
+        value: false
+      - key: SPRING_MAIL_PASSWORD
+        value: false
+
+  - type: pserv
+    name: note-service
+    env: java
+    plan: starter
+    rootDir: note-service
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/*.jar
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: EUREKA_URL
+        value: http://eureka-server:8761/eureka
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: INTERNAL_SECRET
+        sync: false
+      - key: REDIS_URL
+        sync: false
+
+  - type: web
+    name: api-gateway
+    env: java
+    plan: starter
+    rootDir: api-gateway
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/*.jar
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: EUREKA_URL
+        value: http://eureka-server:8761/eureka
+      - key: INTERNAL_SECRET
+        sync: false
+      - key: JWT_SECRET
+        sync: false

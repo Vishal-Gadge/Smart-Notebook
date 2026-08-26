@@ -1,5 +1,5 @@
 server:
-  port: 8082
+  port: ${PORT:8082}
   error:
     include-message: always
     include-binding-errors: always
@@ -10,12 +10,11 @@ spring:
 
   data:
     redis:
-      host: localhost
-      port: 6379
+      url: ${REDIS_URL:redis://localhost:6379}
       time-to-live: 3600000
 
   datasource:
-    url: ${NOTE_SPRING_DATASOURCE_URL}
+    url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
 
@@ -27,28 +26,22 @@ spring:
         format_sql: true
     open-in-view: false
 
-  mail:
-    host: ${SPRING_MAIL_HOST}
-    port: 587
-    username: ${SPRING_MAIL_USERNAME}
-    password: ${SPRING_MAIL_PASSWORD}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-
-jwt:
-  secret: ${JWT_SECRET}
-  expiration: 86400000
-
 internal:
   secret: ${INTERNAL_SECRET}
 
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
   instance:
     prefer-ip-address: true
+
+management:
+  health:
+    mail:
+      enabled: false
+    redis:
+      enabled: true
+  endpoint:
+    health:
+      show-details: never

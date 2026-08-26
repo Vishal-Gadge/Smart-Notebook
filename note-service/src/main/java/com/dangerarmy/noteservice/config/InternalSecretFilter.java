@@ -22,6 +22,11 @@ public class InternalSecretFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        if(request.getRequestURI().equals("/actuator/health")){
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         if(!Objects.equals(internalSecret, request.getHeader("X-Internal-Secret"))){
             log.warn("User on {} is trying to access note service externally", request.getRemoteAddr());
 
