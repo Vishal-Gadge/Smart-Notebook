@@ -1,73 +1,95 @@
-services:
-  - type: pserv
-    name: eureka-server
-    env: docker
-    plan: starter
-    dockerfilePath: ./eureka-server/Dockerfile
-    dockerContext: ./eureka-server
-    healthCheckPath: /actuator/health
+version: "1"
+projects:
+  - name: Smart Notebook
+    environments:
+      - name: Production
+        services:
+          - type: web
+            name: eureka-server
+            runtime: docker
+            repo: https://github.com/Vishal-Gadge/Smart-Notebook
+            plan: free
+            envVars:
+            - key: PORT
+              sync: false
+            region: oregon
+            dockerfilePath: ./eureka-server/Dockerfile
+            dockerContext: ./eureka-server
+            autoDeployTrigger: commit
 
-  - type: pserv
-    name: auth-service
-    env: docker
-    plan: starter
-    dockerfilePath: ./auth-service/Dockerfile
-    dockerContext: ./auth-service
-    healthCheckPath: /actuator/health
-    envVars:
-      - key: EUREKA_URL
-        value: http://eureka-server:8761/eureka
-      - key: SPRING_DATASOURCE_URL
-        sync: false
-      - key: SPRING_DATASOURCE_USERNAME
-        sync: false
-      - key: SPRING_DATASOURCE_PASSWORD
-        sync: false
-      - key: INTERNAL_SECRET
-        sync: false
-      - key: JWT_SECRET
-        sync: false
-      - key: REDIS_URL
-        sync: false
-      - key: SPRING_MAIL_HOST
-        value: smtp.gmail.com
-      - key: SPRING_MAIL_USERNAME
-        value: false
-      - key: SPRING_MAIL_PASSWORD
-        value: false
+          - type: web
+            name: auth-service
+            runtime: docker
+            repo: https://github.com/Vishal-Gadge/Smart-Notebook
+            plan: free
+            envVars:
+              - key: EUREKA_URL
+                value: http://eureka-server:8761/eureka
+              - key: SPRING_DATASOURCE_URL
+                sync: false
+              - key: SPRING_DATASOURCE_USERNAME
+                sync: false
+              - key: SPRING_DATASOURCE_PASSWORD
+                sync: false
+              - key: INTERNAL_SECRET
+                sync: false
+              - key: JWT_SECRET
+                sync: false
+              - key: REDIS_URL
+                sync: false
+              - key: SPRING_MAIL_HOST
+                value: smtp.gmail.com
+              - key: SPRING_MAIL_USERNAME
+                value: false
+              - key: SPRING_MAIL_PASSWORD
+                value: false
+              - key: PORT
+                sync: false
+            region: oregon
+            dockerfilePath: ./auth-service/Dockerfile
+            dockerContext: ./auth-service
+            autoDeployTrigger: commit
 
-  - type: pserv
-    name: note-service
-    env: docker
-    plan: starter
-    dockerfilePath: ./note-service/Dockerfile
-    dockerContext: ./note-service
-    healthCheckPath: /actuator/health
-    envVars:
-      - key: EUREKA_URL
-        value: http://eureka-server:8761/eureka
-      - key: SPRING_DATASOURCE_URL
-        sync: false
-      - key: SPRING_DATASOURCE_USERNAME
-        sync: false
-      - key: SPRING_DATASOURCE_PASSWORD
-        sync: false
-      - key: INTERNAL_SECRET
-        sync: false
-      - key: REDIS_URL
-        sync: false
+          - type: web
+            name: note-service
+            runtime: docker
+            repo: https://github.com/Vishal-Gadge/Smart-Notebook
+            plan: free
+            envVars:
+              - key: EUREKA_URL
+                value: http://eureka-server:8761/eureka
+              - key: SPRING_DATASOURCE_URL
+                sync: false
+              - key: SPRING_DATASOURCE_USERNAME
+                sync: false
+              - key: SPRING_DATASOURCE_PASSWORD
+                sync: false
+              - key: INTERNAL_SECRET
+                sync: false
+              - key: REDIS_URL
+                sync: false
+              - key: PORT
+                sync: false
+            region: oregon
+            dockerfilePath: ./note-service/Dockerfile
+            dockerContext: ./note-service
+            autoDeployTrigger: commit
 
-  - type: web
-    name: api-gateway
-    env: docker
-    plan: starter
-    dockerfilePath: ./api-gateway/Dockerfile
-    dockerContext: ./api-gateway
-    healthCheckPath: /actuator/health
-    envVars:
-      - key: EUREKA_URL
-        value: http://eureka-server:8761/eureka
-      - key: INTERNAL_SECRET
-        sync: false
-      - key: JWT_SECRET
-        sync: false
+          - type: web
+            name: api-gateway
+            runtime: docker
+            repo: https://github.com/Vishal-Gadge/Smart-Notebook
+            plan: free
+            envVars:
+              - key: EUREKA_URL
+                value: http://eureka-server:8761/eureka
+              - key: INTERNAL_SECRET
+                sync: false
+              - key: JWT_SECRET
+                sync: false
+              - key: PORT
+                sync: false
+            region: oregon
+            dockerfilePath: ./api-gateway/Dockerfile
+            dockerContext: ./api-gateway
+            autoDeployTrigger: commit
