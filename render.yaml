@@ -1,20 +1,18 @@
 services:
   - type: pserv
     name: eureka-server
-    env: java
+    env: docker
     plan: starter
-    rootDir: eureka-server
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/*.jar
+    dockerfilePath: ./eureka-server/Dockerfile
+    dockerContext: ./eureka-server
     healthCheckPath: /actuator/health
 
   - type: pserv
     name: auth-service
-    env: java
+    env: docker
     plan: starter
-    rootDir: auth-service
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/*.jar
+    dockerfilePath: ./auth-service/Dockerfile
+    dockerContext: ./auth-service
     healthCheckPath: /actuator/health
     envVars:
       - key: EUREKA_URL
@@ -40,11 +38,10 @@ services:
 
   - type: pserv
     name: note-service
-    env: java
+    env: docker
     plan: starter
-    rootDir: note-service
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/*.jar
+    dockerfilePath: ./note-service/Dockerfile
+    dockerContext: ./note-service
     healthCheckPath: /actuator/health
     envVars:
       - key: EUREKA_URL
@@ -62,11 +59,10 @@ services:
 
   - type: web
     name: api-gateway
-    env: java
+    env: docker
     plan: starter
-    rootDir: api-gateway
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/*.jar
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: ./api-gateway
     healthCheckPath: /actuator/health
     envVars:
       - key: EUREKA_URL
