@@ -24,7 +24,7 @@ projects:
             plan: free
             envVars:
               - key: EUREKA_URL
-                value: http://eureka-server:8761/eureka
+                value: https://eureka-server-5ril.onrender.com/eureka
               - key: SPRING_DATASOURCE_URL
                 sync: false
               - key: SPRING_DATASOURCE_USERNAME
@@ -59,7 +59,7 @@ projects:
             plan: free
             envVars:
               - key: EUREKA_URL
-                value: http://eureka-server:8761/eureka
+                value: https://eureka-server-5ril.onrender.com/eureka
               - key: SPRING_DATASOURCE_URL
                 sync: false
               - key: SPRING_DATASOURCE_USERNAME
@@ -86,7 +86,7 @@ projects:
             plan: free
             envVars:
               - key: EUREKA_URL
-                value: http://eureka-server:8761/eureka
+                value: https://eureka-server-5ril.onrender.com/eureka
               - key: INTERNAL_SECRET
                 sync: false
               - key: JWT_SECRET
