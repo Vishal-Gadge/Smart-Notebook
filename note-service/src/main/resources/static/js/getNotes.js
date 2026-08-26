@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', async (evt) => {
 })
 
 async function getNotes(result) {
-        const response = await fetch("/notes/getNotes");
+        const response = await fetch("/notes/api/getNotes");
         const data = await response.json();
 
         if(response.ok && data.length !== 0){            
@@ -55,6 +55,8 @@ async function getNotes(result) {
             document.querySelectorAll('textarea').forEach(element => {
                 enableAutoResize(element);
             });
+        }else if(data.error){
+            showToast(data.error);
         }else{
             showToast("No notes exist for you");
             return;

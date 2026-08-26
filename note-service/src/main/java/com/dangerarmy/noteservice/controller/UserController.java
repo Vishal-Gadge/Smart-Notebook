@@ -21,8 +21,9 @@ public class UserController {
 
     private final AuthClient authClient;
 
-    @GetMapping("/profile")
+    @GetMapping("/api/profile")
     public ResponseEntity<Map<String, String>> profile(@RequestHeader("X-User-Id") Long id){
+        System.out.println("/api/profile endpoint hit which is in notes");
         return authClient.getProfile(id);
     }
 

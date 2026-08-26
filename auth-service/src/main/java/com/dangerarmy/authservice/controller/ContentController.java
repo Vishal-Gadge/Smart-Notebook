@@ -8,10 +8,6 @@ public class ContentController {
     
     @GetMapping("/req/login")
     public String login(){
-//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//        if(auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())){
-//            return "redirect:/notes";
-//        }
         return "login";
     }
 

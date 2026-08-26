@@ -16,6 +16,5 @@ public class InternalSecretInterceptor implements RequestInterceptor {
     @Override
     public void apply(RequestTemplate requestTemplate) {
         requestTemplate.header("X-Internal-Secret", internalSecret);
-        log.info("Added internal secret to Feign request: {}", requestTemplate.url());
     }
 }

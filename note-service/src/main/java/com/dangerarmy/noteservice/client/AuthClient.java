@@ -11,8 +11,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 @FeignClient(name = "api-gateway", path = "/auth")
 public interface AuthClient {
 
-    @GetMapping("/profile")
-    ResponseEntity<Map<String, String>> getProfile(
-            @RequestHeader("X-User-Id") Long id);
-
+    @GetMapping("/api/profile")
+    ResponseEntity<Map<String, String>> getProfile(@RequestHeader("X-User-Id") Long id);
 }

@@ -22,7 +22,7 @@ if(button){
         btnSpinner.style.display = "inline-block";
 
         try{
-            const response = await fetch('/notes/add',{
+            const response = await fetch('/notes/api/add',{
                 method:"POST",
                 headers:{"Content-Type":"application/json"},
                 body:JSON.stringify({title, text}),
@@ -33,6 +33,8 @@ if(button){
 
             if(response.ok){
                 showToast(data.message, "success");
+            }else if(data.error){
+                 showToast(data.error);
             }else{
                 showToast(data.message);
             }

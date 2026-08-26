@@ -31,7 +31,7 @@ if(button){
 
 async function getNote(button, title) {
     try {
-        const response = await fetch("/notes/getNote", {
+        const response = await fetch("/notes/api/getNote", {
             method:"POST",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({title}),
@@ -46,6 +46,8 @@ async function getNote(button, title) {
             result.textContent = data.text;
             enableAutoResize(result);
             stage = 'update';
+        }else if(data.error){
+            showToast(data.error);
         }else{
             showToast(data.message);
             return;
@@ -67,7 +69,7 @@ async function updateNote(button){
         const newText = document.getElementById('result').value;
         const oldTitle = localStorage.getItem('title');
 
-        const response = await fetch('/notes/update',{
+        const response = await fetch('/notes/api/update',{
             method:'PUT',
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({oldTitle, newTitle, newText}),
@@ -79,6 +81,8 @@ async function updateNote(button){
             stage = 'get';
             textDiv.style.display = 'none';   
             btnText.textContent = 'Get Note';            
+        }else if(data.error){
+            showToast(data.error);
         }else{
             showToast('Note was not updated');
         }

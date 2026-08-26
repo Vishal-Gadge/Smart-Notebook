@@ -1,7 +1,5 @@
 package com.dangerarmy.apigateway.services;
 
-import com.dangerarmy.apigateway.exception.ExpiredJWTException;
-import com.dangerarmy.apigateway.exception.InvalidJWTException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -23,23 +21,16 @@ public class JwtUtil {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public Claims extractClaims(String token) {
-        try {
+    public Claims extractClaims(String token) throws JwtException{
             return Jwts.parser()
                     .verifyWith(key)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-        } catch (ExpiredJwtException e) {
-            throw new ExpiredJWTException("Jwt token is Expired, Go login");
-        } catch (JwtException e) {
-            throw new InvalidJWTException("Invalid jwt");
-        }
     }
 
     //Check if token has a specific role
-    public boolean hasRole(String token, String role) {
-        Claims claims = extractClaims(token);
+    public boolean hasRole(Claims claims, String role) {
         // We stored roles as List<String> when creating token
         List<String> roles = claims.get("roles", List.class);
         return roles != null && roles.contains(role);

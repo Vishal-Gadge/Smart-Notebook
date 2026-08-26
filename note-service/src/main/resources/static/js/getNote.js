@@ -22,7 +22,7 @@ if(button){
         btnSpinner.style.display = "inline-block";
 
         try {
-            const response = await fetch("/notes/getNote",{
+            const response = await fetch("/notes/api/getNote",{
                 method:"POST",
                 headers:{"Content-Type":"application/json"},
                 body:JSON.stringify({title}),
@@ -35,6 +35,8 @@ if(button){
                 result.style.display = 'inline-block';
                 result.textContent = data.text;
                 enableAutoResize(result);
+            }else if(data.error){
+                showToast(data.error);
             }else{
                 showToast(data.message);
             }

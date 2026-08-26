@@ -47,6 +47,7 @@ if(resendEmailBtn !== null){
                 btnSpinner.style.display = 'none';
                 showResult.textContent = `${result.message}`;
                 showResult.style.display = 'block';
+                showResult.style.color = 'green';
                 setTimeout(() => {
                     showResult.style.display = 'none';
                 }, 7000);

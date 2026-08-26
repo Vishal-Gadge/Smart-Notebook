@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExpiredTokenException.class)
     public ResponseEntity<Map<String, String>> handleExpiredToken(ExpiredTokenException e){
-        return ResponseEntity.status(HttpStatus.GONE)
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message",e.getMessage()));
     }
 
@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExpiredEmailException.class)
     public ResponseEntity<?> handleExpiredEmail(ExpiredEmailException e){
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("message",e.getMessage()));
     }
 

@@ -1,4 +1,4 @@
-function showToast(message, type = 'error', duration = 3000){
+function showToast(message, type = 'error', duration = 4000){
     const toast = document.getElementById('toast');
     if(!toast) return;
     
@@ -18,7 +18,6 @@ function autoResize(e){
 }
 
 function enableAutoResize(...elements) {
-    console.log("AutoResize function called");
     elements.forEach(element => {
         if(!element) return;
         element.addEventListener('input', autoResize);

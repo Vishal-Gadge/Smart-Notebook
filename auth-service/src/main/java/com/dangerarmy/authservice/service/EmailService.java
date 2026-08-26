@@ -79,10 +79,10 @@ public class EmailService {
             log.info("Verification email has been sent to email :{}",maskEmail(email));
         }catch (MailException e){
             log.error("Verification Email was not sent to :{}",maskEmail(email), e);
-//            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
+            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
         } catch (MessagingException e) {
             log.error("Verification Email was not created for email :{} cause :{}",maskEmail(email), e.getCause().toString());
-//            throw new RuntimeException("Email was not created",e);
+            throw new RuntimeException("Email was not created",e);
         }
     }
 
@@ -192,7 +192,7 @@ public class EmailService {
         Optional<UserModel> dbuser = userRepo.findByEmail(email);
         if(dbuser.isEmpty()) {
             log.warn("User not found for resend email :{}",maskEmail(email));
-            throw new UsernameNotFoundException("User not found , Go signup first");
+            throw new UsernameNotFoundException("If an account exists and is unverified, a new verification link has been sent");
         }
 
         VerifyUser verifyUser = verifyUserRepo.findByUserModel(dbuser.orElseThrow());

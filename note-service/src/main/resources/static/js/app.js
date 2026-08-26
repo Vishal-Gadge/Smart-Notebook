@@ -3,11 +3,13 @@ document.addEventListener('DOMContentLoaded', async (evt) => {
     const welcomeMsg = document.getElementById("welcomeMsg");
 
     try{
-        const response = await fetch("/auth/profile");
+        const response = await fetch("/notes/api/profile");
         const data = await response.json();
-
         if(response.ok){
             welcomeMsg.textContent = `Welcome ${data.username}`;
+        }else if(data.error){
+            showToast(data.error);
+            welcomeMsg.textContent = "Your profile was not loaded";
         }else{
             showToast("Your profile was not loaded");
         }

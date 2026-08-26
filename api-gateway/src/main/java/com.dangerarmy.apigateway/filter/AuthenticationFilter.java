@@ -1,30 +1,32 @@
 package com.dangerarmy.apigateway.filter;
 
+import com.dangerarmy.apigateway.services.GlobalErrorHandler;
 import com.dangerarmy.apigateway.services.JwtUtil;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class AuthenticationFilter implements GlobalFilter, Ordered {
 
-    @Autowired
-    private JwtUtil jwtUtil;
+    private final JwtUtil jwtUtil;
+    private final GlobalErrorHandler errorHandler;
 
     @Value("${internal.secret}")
     private String internalSecret;
@@ -54,39 +56,43 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         HttpCookie tokenCookie = exchange.getRequest().getCookies().getFirst("jwt");
 
         if (tokenCookie == null) {
-            return onError(exchange, "Missing Token Cookie", HttpStatus.UNAUTHORIZED);
+            return errorHandler.onError(exchange, "Missing Token Cookie", HttpStatus.UNAUTHORIZED);
         }
 
         String token = tokenCookie.getValue();
 
         // 3. Validate token and take userId
-        Long userId = ((Number) jwtUtil.extractClaims(token).get("id")).longValue();
-
-        // 4. Role check for admin routes
-        if (path.startsWith("/auth/admin") && !jwtUtil.hasRole(token, "ADMIN")) {
-            return onError(exchange, "Forbidden: ADMIN role required", HttpStatus.FORBIDDEN);
+        Claims claims;
+        Long userId;
+        try {
+            claims = jwtUtil.extractClaims(token);
+            userId = ((Number) claims.get("id")).longValue();
+        }catch (ExpiredJwtException e){
+            return errorHandler.onError(exchange, "JWT expired, Go login again",HttpStatus.UNAUTHORIZED);
+        } catch (JwtException e) {
+            return errorHandler.onError(exchange, "Invalid JWT, Go login again", HttpStatus.UNAUTHORIZED);
         }
 
-        // 5. Add userId to headers so downstream services can use it
+        // 4. Role check for admin routes
+        if (path.startsWith("/auth/admin") && !jwtUtil.hasRole(claims, "ADMIN")) {
+            log.info("ADMIN role required for path :{}",path);
+            return errorHandler.onError(exchange, "Forbidden: ADMIN role required", HttpStatus.FORBIDDEN);
+        }
+
+        // 5. Add userId, roles to headers so downstream services can use it and secret so they can identify
+        String roles = claims.get("roles").toString();
+        System.out.println("Roles are :"+roles);
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
                 .header("X-Internal-Secret",internalSecret)
                 .header("X-User-Id",String.valueOf(userId))
+                .header("X-User-Roles",roles)
                 .build();
 
         return chain.filter(exchange.mutate().request(mutatedRequest).build());
     }
 
-    private Mono<Void> onError(ServerWebExchange exchange, String err, HttpStatus status) {
-        ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(status);
-        response.getHeaders().add("Content-Type", "application/json");
-        byte[] bytes = ("{\"error\": \"" + err + "\"}").getBytes(StandardCharsets.UTF_8);
-        DataBuffer buffer = response.bufferFactory().wrap(bytes);
-        return response.writeWith(Mono.just(buffer));
-    }
-
     @Override
     public int getOrder() {
-        return -1; // Run this filter first
+        return -20;
     }
 }

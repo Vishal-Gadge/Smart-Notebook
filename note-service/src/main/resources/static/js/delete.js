@@ -32,7 +32,7 @@ async function checkDeleteNote(title, btnText){
     btnText.textContent = 'Getting ready...';
     
     try {
-        const response = await fetch('/notes/getNote', {
+        const response = await fetch('/notes/api/getNote', {
             method:"POST",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({title}),
@@ -48,6 +48,8 @@ async function checkDeleteNote(title, btnText){
             enableAutoResize(showResult);
             btnText.textContent = 'Confirm Delete';
             stage = 'delete';
+        }else if(data.error){
+            showToast(data.error);
         }else{
             showToast("Note doesn't exist with that Title");
             btnText.textContent = 'Delete';
@@ -65,7 +67,7 @@ async function DeleteNote(title, btnText) {
     btnText.textContent = 'Deleting...';
 
     try{
-        const response = await fetch('/notes/delete', {
+        const response = await fetch('/notes/api/delete', {
             method:"DELETE",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({title}),
@@ -78,6 +80,8 @@ async function DeleteNote(title, btnText) {
             showResult.style.display = 'none';
             btnText.textContent = 'Delete';
             stage = 'check';
+        }else if(data.error){
+            showToast(data.error);
         }else{
             showToast("Something went wrong, Try again later!");
             btnText.textContent = 'Confirm Delete';

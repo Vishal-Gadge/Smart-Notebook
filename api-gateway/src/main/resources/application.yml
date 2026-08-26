@@ -12,6 +12,12 @@ spring:
   application:
     name: api-gateway
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      time-to-live: 3600000
+
   cloud:
     gateway:
       routes[0]:
