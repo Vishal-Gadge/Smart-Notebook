@@ -35,10 +35,21 @@ projects:
                 sync: false
               - key: JWT_SECRET
                 sync: false
-              - key: SPRING_DATA_REDIS_HOST
-                value: smart-notebook-redis
-              - key: SPRING_DATA_REDIS_PORT
-                value: 6379
+              - key: REDIS_HOST
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: host
+              - key: REDIS_PORT
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: port
+              - key: REDIS_PASSWORD
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: password
               - key: SPRING_MAIL_HOST
                 value: smtp.gmail.com
               - key: SPRING_MAIL_USERNAME
@@ -68,10 +79,21 @@ projects:
                 sync: false
               - key: INTERNAL_SECRET
                 sync: false
-              - key: SPRING_DATA_REDIS_HOST
-                value: smart-notebook-redis
-              - key: SPRING_DATA_REDIS_PORT
-                value: 6379
+              - key: REDIS_HOST
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: host
+              - key: REDIS_PORT
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: port
+              - key: REDIS_PASSWORD
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: password
               - key: PORT
                 sync: false
             region: oregon
@@ -91,10 +113,21 @@ projects:
                 sync: false
               - key: JWT_SECRET
                 sync: false
-              - key: SPRING_DATA_REDIS_HOST
-                value: smart-notebook-redis
-              - key: SPRING_DATA_REDIS_PORT
-                value: 6379
+              - key: REDIS_HOST
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: host
+              - key: REDIS_PORT
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: port
+              - key: REDIS_PASSWORD
+                fromService:
+                  type: redis
+                  name: smart-notebook-redis
+                  property: password
               - key: PORT
                 sync: false
             region: oregon

@@ -25,6 +25,7 @@ public class IpRateLimitFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
+        log.info("Api Gateway IP Rate Limit Filter running for path :{}",path);
 
         if(!path.startsWith("/auth/req/") && !path.startsWith("/notes/api/")){
             return chain.filter(exchange);

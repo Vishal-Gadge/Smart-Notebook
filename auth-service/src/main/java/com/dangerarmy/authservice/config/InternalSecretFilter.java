@@ -27,7 +27,7 @@ public class InternalSecretFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        if(request.getRequestURI().equals("/actuator/health")){
+        if(request.getRequestURI().equals("/actuator/health") || request.getRequestURI().equals("/health")){
             filterChain.doFilter(request, response);
             return;
         }
