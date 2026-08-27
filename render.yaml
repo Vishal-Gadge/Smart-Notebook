@@ -45,8 +45,6 @@ projects:
                   type: redis
                   name: smart-notebook-redis
                   property: port
-              - key: REDIS_PASSWORD
-                sync: false
               - key: SPRING_MAIL_HOST
                 value: smtp.gmail.com
               - key: SPRING_MAIL_USERNAME
@@ -86,8 +84,6 @@ projects:
                   type: redis
                   name: smart-notebook-redis
                   property: port
-              - key: REDIS_PASSWORD
-                sync: false
               - key: PORT
                 sync: false
             region: oregon
@@ -117,8 +113,6 @@ projects:
                   type: redis
                   name: smart-notebook-redis
                   property: port
-              - key: REDIS_PASSWORD
-                sync: false
               - key: PORT
                 sync: false
             region: oregon

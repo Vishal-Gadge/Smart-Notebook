@@ -12,7 +12,6 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
       time-to-live: 3600000
 
   datasource:
@@ -43,7 +42,7 @@ management:
     mail:
       enabled: false
     redis:
-      enabled: true
+      enabled: false
   endpoint:
     health:
       show-details: never
