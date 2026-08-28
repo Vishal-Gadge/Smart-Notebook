@@ -103,16 +103,16 @@ projects:
                 sync: false
               - key: JWT_SECRET
                 sync: false
-              - key: REDIS_HOST
+              - key: REDIS_DATA_REDIS_URL
                 fromService:
                   type: redis
                   name: smart-notebook-redis
                   property: host
-              - key: REDIS_PORT
+              - key: REDIS_URL
                 fromService:
                   type: redis
                   name: smart-notebook-redis
-                  property: port
+                  property: connectionString
               - key: PORT
                 sync: false
             region: oregon
