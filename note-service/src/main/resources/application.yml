@@ -44,4 +44,4 @@ management:
       enabled: true
   endpoint:
     health:
-      show-details: never
+      show-details: always
