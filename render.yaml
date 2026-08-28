@@ -103,11 +103,6 @@ projects:
                 sync: false
               - key: JWT_SECRET
                 sync: false
-              - key: REDIS_DATA_REDIS_URL
-                fromService:
-                  type: redis
-                  name: smart-notebook-redis
-                  property: host
               - key: REDIS_URL
                 fromService:
                   type: redis

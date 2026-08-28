@@ -10,7 +10,7 @@ spring:
 
   data:
     redis:
-      url: redis://${SPRING_DATA_REDIS_URL}:6379
+      url: ${REDIS_URL:redis://localhost:6379}
       time-to-live: 3600000
 
   datasource:
