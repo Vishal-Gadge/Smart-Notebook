@@ -13,7 +13,7 @@ management:
     mail:
       enabled: false
     redis:
-      enabled: true
+      enabled: false
   endpoint:
     health:
       show-details: always

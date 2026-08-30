@@ -5,19 +5,17 @@ import com.dangerarmy.authservice.model.UserModel;
 import com.dangerarmy.authservice.model.VerifyUser;
 import com.dangerarmy.authservice.repo.UserRepo;
 import com.dangerarmy.authservice.repo.VerifyUserRepo;
-import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -35,23 +33,21 @@ public class EmailService {
     private final VerifyUserRepo verifyUserRepo;
     private final RedisRateLimiter redisRateLimiter;
 
+    @Value("${app.base-url}")
+    private String baseUrl;
+
     @Value("${spring.mail.username}")
     private String from;
 
     @Async
-    public void sendVerificationEmail(String email , String verificationToken){
-
+    public void sendVerificationEmail(String email , String token){
         String subject = "Email verification";
-        String path = "/html/verifyEmail.html";
         String message = "Click the button below to verify your email address:";
-        sendVerEmail(email,verificationToken,subject,path,message);
-    }
-
-    private void sendVerEmail(String email, String token, String subject, String path, String message) {
 
         try{
-            String actionUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-                    .path(path)
+            String actionUrl = UriComponentsBuilder
+                    .fromHttpUrl(baseUrl)
+                    .path("/auth/html/verifyEmail.html")
                     .queryParam("token",token)
                     .toUriString();
 
@@ -77,12 +73,8 @@ public class EmailService {
             helper.setText(content, true);
             mailSender.send(mimeMessage);
             log.info("Verification email has been sent to email :{}",maskEmail(email));
-        }catch (MailException e){
-            log.error("Verification Email was not sent to :{}",maskEmail(email), e);
-            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
-        } catch (MessagingException e) {
-            log.error("Verification Email was not created for email :{} cause :{}",maskEmail(email), e.getCause().toString());
-            throw new RuntimeException("Email was not created",e);
+        } catch (Exception e) {
+            log.error("Verification email send failed for :{}",maskEmail(email));
         }
     }
 
@@ -90,11 +82,8 @@ public class EmailService {
     public void sendVerificationOtp(String email , String otp){
         String subject = "Forgot Password Verification";
         String message = "Enter this OTP to verify its you";
-        sendVerOtp(email, otp , subject, message);
-    }
 
-    public void sendVerOtp(String email, String otp , String subject , String message){
-        try {
+        try{
             String content = """
                         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;\s
                         border-radius: 8px; background-color: #f9f9f9; text-align: center;">
@@ -114,12 +103,8 @@ public class EmailService {
             helper.setText(content, true);
             mailSender.send(mimeMessage);
             log.info("Forgot Password Verification OTP email has been sent to email :{}",maskEmail(email));
-        } catch (MailException e){
-            log.error("Forgot Password Verification OTP email was not sent to :{} cause :{}",maskEmail(email), e.getCause().toString());
-            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
-        } catch (MessagingException e) {
-            log.error("Forgot Password Verification OTP email was not created for email :{} cause :{}",maskEmail(email), e.getCause().toString());
-            throw new RuntimeException("Email was not created",e);
+        } catch (Exception e) {
+            log.error("Forgot Password Verification OTP email was not sent to email :{}",maskEmail(email));
         }
     }
 
@@ -150,12 +135,8 @@ public class EmailService {
             helper.setText(message , true);
             mailSender.send(mimeMessage);
             log.info("Email for {} has been sent to email :{}",subject, maskEmail(email));
-        } catch (MailException e){
-            log.error("Email for {} was not sent to email :{} cause :{}",subject, maskEmail(email), e.getCause().toString());
-            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
-        }catch (MessagingException e) {
-            log.error("Email for {} was not created for email :{} cause :{}",subject, maskEmail(email), e.getCause().toString());
-            throw new RuntimeException("Email was not created",e);
+        } catch (Exception e) {
+            log.error("Email for {} was not sent to email :{}",subject, maskEmail(email));
         }
     }
 
@@ -176,13 +157,13 @@ public class EmailService {
             if(dbVerifyUser.getExpiresAt().before(new Date(System.currentTimeMillis()))){
                 log.error("Verification token is invalid for userId :{} and expired at :{}",
                         dbVerifyUser.getUserModel().getId(), dbVerifyUser.getExpiresAt());
-                throw new ExpiredTokenException("Token has been expired");
+                throw new InvalidTokenException("verification link or token is invalid");
             }
             dbVerifyUser.setVerified(true);
             dbVerifyUser.setToken(null);
             dbVerifyUser.setExpiresAt(null);
             verifyUserRepo.save(dbVerifyUser);
-            log.info("User with userId :{} verified themself using email with token :{}",dbVerifyUser.getUserModel().getId(), token);
+            log.info("User with userId :{} verified themself using email",dbVerifyUser.getUserModel().getId());
     }
 
 

@@ -40,12 +40,17 @@ projects:
                   type: redis
                   name: smart-notebook-redis
                   property: connectionString
+              - key: BASE_URL
+                fromService:
+                  type: web
+                  name: api-gateway
+                  property: host
               - key: SPRING_MAIL_HOST
                 value: smtp.gmail.com
               - key: SPRING_MAIL_USERNAME
-                value: false
+                sync: false
               - key: SPRING_MAIL_PASSWORD
-                value: false
+                sync: false
               - key: PORT
                 sync: false
             region: oregon

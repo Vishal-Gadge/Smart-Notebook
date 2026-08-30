@@ -10,7 +10,7 @@ spring:
 
   data:
     redis:
-      url: ${REDIS_URL:redis://localhost:6379}
+      url: ${REDIS_URL}
       time-to-live: 3600000
 
   datasource:
@@ -45,17 +45,20 @@ jwt:
 internal:
   secret: ${INTERNAL_SECRET}
 
+app:
+  base-url: ${BASE_URL:http://localhost:8080/auth}
+
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+      defaultZone: ${EUREKA_URL}
   instance:
     prefer-ip-address: true
 
 management:
   health:
     mail:
-      enabled: false
+      enabled: true
     redis:
       enabled: true
   endpoint:
