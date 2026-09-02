@@ -5,13 +5,17 @@ import com.dangerarmy.authservice.model.UserModel;
 import com.dangerarmy.authservice.model.VerifyUser;
 import com.dangerarmy.authservice.repo.UserRepo;
 import com.dangerarmy.authservice.repo.VerifyUserRepo;
-import jakarta.mail.internet.MimeMessage;
+import com.sendgrid.Method;
+import com.sendgrid.Request;
+import com.sendgrid.Response;
+import com.sendgrid.SendGrid;
+import com.sendgrid.helpers.mail.Mail;
+import com.sendgrid.helpers.mail.objects.Content;
+import com.sendgrid.helpers.mail.objects.Email;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -28,7 +32,7 @@ import java.util.Optional;
 @Slf4j
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final SendGrid sendGrid;
     private final UserRepo userRepo;
     private final VerifyUserRepo verifyUserRepo;
     private final RedisRateLimiter redisRateLimiter;
@@ -36,75 +40,95 @@ public class EmailService {
     @Value("${app.base-url}")
     private String baseUrl;
 
-    @Value("${spring.mail.username}")
+    @Value("${sendgrid.from.email}")
     private String from;
 
     @Async
-    public void sendVerificationEmail(String email , String token){
+    public void sendVerificationEmail(String email, String token) {
         String subject = "Email verification";
         String message = "Click the button below to verify your email address:";
 
-        try{
+        try {
             String actionUrl = UriComponentsBuilder
                     .fromHttpUrl(baseUrl)
                     .path("/auth/html/verifyEmail.html")
-                    .queryParam("token",token)
+                    .queryParam("token", token)
                     .toUriString();
 
+            String content = """
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;\s
+                border-radius: 8px; background-color: #f9f9f9; text-align: center;">
+                    <h2 style="color: #333;">%s</h2>
+                    <p style="font-size: 16px; color: #555;">%s</p>
+                    <a href="%s" style="display: inline-block; margin: 20px 0; padding: 10px 20px; font-size: 16px;\s
+                    color: #fff; background-color: #007bff; text-decoration: none;">verify</a>
+                    <p style="font-size: 14px; color: #777;">Or click the link:</p>
+                    <p style="font-size: 14px; color: #007bff;">%s</p>
+                    <p style="font-size: 12px; color: #aaa;">This is an automated message. Please do not reply.</p>
+                </div>
+            \s""".formatted(subject, message, actionUrl, actionUrl);
+
+            Email fromEmail = new Email(from);
+            Email toEmail = new Email(email);
+            Content htmlContent = new Content("text/html", content);
+            Mail mail = new Mail(fromEmail, subject, toEmail, htmlContent);
+
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sendGrid.api(request);
+
+            if (response.getStatusCode() >= 400) {
+                log.error("Verification email failed for :{} - status:{} body:{}",
+                        maskEmail(email), response.getStatusCode(), response.getBody());
+            } else {
+                log.info("Verification email has been sent to email :{}", maskEmail(email));
+            }
+
+        } catch (Exception e) {
+            log.error("Verification email send failed for :{}", maskEmail(email));
+        }
+    }
+
+    @Async
+    public void sendVerificationOtp(String email, String otp) {
+        String subject = "Forgot Password Verification";
+        String message = "Enter this OTP to verify its you";
+
+        try {
             String content = """
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;\s
                     border-radius: 8px; background-color: #f9f9f9; text-align: center;">
                         <h2 style="color: #333;">%s</h2>
                         <p style="font-size: 16px; color: #555;">%s</p>
-                        <a href="%s" style="display: inline-block; margin: 20px 0; padding: 10px 20px; font-size: 16px;\s
-                        color: #fff; background-color: #007bff; text-decoration: none;">verify</a>
-                        <p style="font-size: 14px; color: #777;">Or click the link:</p>
-                        <p style="font-size: 14px; color: #007bff;">%s</p>
+                        <p style="font-size: 16px; color: #555;">%s</p>
                         <p style="font-size: 12px; color: #aaa;">This is an automated message. Please do not reply.</p>
                     </div>
-               \s""".formatted(subject,message,actionUrl,actionUrl);
+               \s""".formatted(subject, message, otp);
 
-            MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
+            Email fromEmail = new Email(from);
+            Email toEmail = new Email(email);
+            Content htmlContent = new Content("text/html", content);
+            Mail mail = new Mail(fromEmail, subject, toEmail, htmlContent);
 
-            helper.setTo(email);
-            helper.setSubject(subject);
-            helper.setFrom(from);
-            helper.setText(content, true);
-            mailSender.send(mimeMessage);
-            log.info("Verification email has been sent to email :{}",maskEmail(email));
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sendGrid.api(request);
+
+            if (response.getStatusCode() >= 400) {
+                log.error("Forgot Password Verification OTP email was not sent to email :{} - status:{} body:{}",
+                        maskEmail(email), response.getStatusCode(), response.getBody());
+            } else {
+                log.info("Forgot Password Verification OTP email has been sent to email :{}", maskEmail(email));
+            }
+
         } catch (Exception e) {
-            log.error("Verification email send failed for :{}",maskEmail(email));
-        }
-    }
-
-    @Async
-    public void sendVerificationOtp(String email , String otp){
-        String subject = "Forgot Password Verification";
-        String message = "Enter this OTP to verify its you";
-
-        try{
-            String content = """
-                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;\s
-                        border-radius: 8px; background-color: #f9f9f9; text-align: center;">
-                            <h2 style="color: #333;">%s</h2>
-                            <p style="font-size: 16px; color: #555;">%s</p>
-                            <p style="font-size: 16px; color: #555;">%s</p>
-                            <p style="font-size: 12px; color: #aaa;">This is an automated message. Please do not reply.</p>
-                        </div>
-                   \s""".formatted(subject,message,otp);
-
-            MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
-
-            helper.setTo(email);
-            helper.setSubject(subject);
-            helper.setFrom(from);
-            helper.setText(content, true);
-            mailSender.send(mimeMessage);
-            log.info("Forgot Password Verification OTP email has been sent to email :{}",maskEmail(email));
-        } catch (Exception e) {
-            log.error("Forgot Password Verification OTP email was not sent to email :{}",maskEmail(email));
+            log.error("Forgot Password Verification OTP email was not sent to email :{}", maskEmail(email));
         }
     }
 
@@ -126,20 +150,29 @@ public class EmailService {
 
     public void sendMail(String email, String subject, String message) {
         try {
-            MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage);
+            Email fromEmail = new Email(from);
+            Email toEmail = new Email(email);
+            Content htmlContent = new Content("text/html", message);
+            Mail mail = new Mail(fromEmail, subject, toEmail, htmlContent);
 
-            helper.setTo(email);
-            helper.setFrom(from);
-            helper.setSubject(subject);
-            helper.setText(message , true);
-            mailSender.send(mimeMessage);
-            log.info("Email for {} has been sent to email :{}",subject, maskEmail(email));
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sendGrid.api(request);
+
+            if (response.getStatusCode() >= 400) {
+                log.error("Email for {} was not sent to email :{} - status:{} body:{}",
+                        subject, maskEmail(email), response.getStatusCode(), response.getBody());
+            } else {
+                log.info("Email for {} has been sent to email :{}", subject, maskEmail(email));
+            }
+
         } catch (Exception e) {
-            log.error("Email for {} was not sent to email :{}",subject, maskEmail(email));
+            log.error("Email for {} was not sent to email :{}", subject, maskEmail(email));
         }
     }
-
 
 
     //Email controller work
