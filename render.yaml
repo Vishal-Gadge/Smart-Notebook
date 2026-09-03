@@ -41,10 +41,7 @@ projects:
                   name: smart-notebook-redis
                   property: connectionString
               - key: BASE_URL
-                fromService:
-                  type: web
-                  name: api-gateway
-                  property: host
+                value: https://api-gateway-r35x.onrender.com
               - key: SENDGRID_API_KEY
                 sync: false
               - key: SENDGRID_FROM_EMAIL
