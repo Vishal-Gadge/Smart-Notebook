@@ -88,7 +88,7 @@ public class EmailService {
             }
 
         } catch (Exception e) {
-            log.error("Verification email send failed for :{}", maskEmail(email));
+            log.error("Verification email send failed for :{} - reason:{}", maskEmail(email), e.getMessage(), e);
         }
     }
 
@@ -128,7 +128,7 @@ public class EmailService {
             }
 
         } catch (Exception e) {
-            log.error("Forgot Password Verification OTP email was not sent to email :{}", maskEmail(email));
+            log.error("Forgot Password Verification OTP email was not sent to email :{} - reason:{}", maskEmail(email), e.getMessage(), e);
         }
     }
 
@@ -170,7 +170,7 @@ public class EmailService {
             }
 
         } catch (Exception e) {
-            log.error("Email for {} was not sent to email :{}", subject, maskEmail(email));
+            log.error("Email for {} was not sent to email :{} - reason:{}", subject, maskEmail(email), e.getMessage(), e);
         }
     }
 
