@@ -34,7 +34,7 @@ eureka:
     service-url:
       defaultZone: ${EUREKA_URL}
   instance:
-    hostname: ${RENDER_EXTERNAL_HOSTNAME}
+    hostname: ${EUREKA_INSTANCE_HOSTNAME}
     prefer-ip-address: false
     non-secure-port: 443
     non-secure-port-enabled: false

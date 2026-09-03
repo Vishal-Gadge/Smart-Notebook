@@ -25,6 +25,8 @@ projects:
             envVars:
               - key: EUREKA_URL
                 value: https://eureka-server-5ril.onrender.com/eureka
+              - key: EUREKA_INSTANCE_HOSTNAME
+                value: auth-service-77a1.onrender.com
               - key: SPRING_DATASOURCE_URL
                 sync: false
               - key: SPRING_DATASOURCE_USERNAME
@@ -61,6 +63,8 @@ projects:
             envVars:
               - key: EUREKA_URL
                 value: https://eureka-server-5ril.onrender.com/eureka
+              - key: EUREKA_INSTANCE_HOSTNAME
+                value: note-service-fuk2.onrender.com
               - key: SPRING_DATASOURCE_URL
                 sync: false
               - key: SPRING_DATASOURCE_USERNAME
@@ -89,6 +93,8 @@ projects:
             envVars:
               - key: EUREKA_URL
                 value: https://eureka-server-5ril.onrender.com/eureka
+              - key: EUREKA_INSTANCE_HOSTNAME
+                value: api-gateway-r35x.onrender.com
               - key: INTERNAL_SECRET
                 sync: false
               - key: JWT_SECRET
