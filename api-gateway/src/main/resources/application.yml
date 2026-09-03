@@ -40,12 +40,24 @@ spring:
       httpclient:
         wiretap: true
 
+        pool:
+          max-idle-time: 15s
+          max-life-time: 60s
+        connect-timeout: 5000
+        response-timeout: 15s
+
+      default-filters:
+      - name: Retry
+        args:
+          retries: 1
+          statuses: BAD_GATEWAY
+          methods: GET
+
+
 logging:
   level:
-    org:
-      springframework:
-        cloud:
-          gateway: INFO
+    reactor.netty.http.client: DEBUG
+    org.springframework.cloud.gateway: DEBUG
 
 jwt:
   secret: ${JWT_SECRET}
