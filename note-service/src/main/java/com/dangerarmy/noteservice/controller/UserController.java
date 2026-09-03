@@ -22,9 +22,19 @@ public class UserController {
     private final AuthClient authClient;
 
     @GetMapping("/api/profile")
-    public ResponseEntity<Map<String, String>> profile(@RequestHeader("X-User-Id") Long id){
-        System.out.println("/api/profile endpoint hit which is in notes");
-        return authClient.getProfile(id);
+    public ResponseEntity<Map<String, String>> getProfile(@RequestHeader("X-User-Id") Long id) {
+        log.info("Note-service: profile request received for id: {}", id);
+        long start = System.currentTimeMillis();
+        try {
+            ResponseEntity<Map<String, String>> response = authClient.getProfile(id);
+            log.info("Note-service: AuthClient call succeeded in {}ms, status: {}",
+                    System.currentTimeMillis() - start, response.getStatusCode());
+            return response;
+        } catch (Exception e) {
+            log.error("Note-service: AuthClient call failed after {}ms",
+                    System.currentTimeMillis() - start, e);
+            throw e;
+        }
     }
 
     @GetMapping("/health")

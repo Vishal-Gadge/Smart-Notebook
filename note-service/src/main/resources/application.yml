@@ -26,6 +26,14 @@ spring:
         format_sql: true
     open-in-view: false
 
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 5000
+            readTimeout: 15000
+
 internal:
   secret: ${INTERNAL_SECRET}
 
