@@ -53,12 +53,6 @@ spring:
           statuses: BAD_GATEWAY
           methods: GET
 
-
-logging:
-  level:
-    reactor.netty.http.client: DEBUG
-    org.springframework.cloud.gateway: DEBUG
-
 jwt:
   secret: ${JWT_SECRET}
   expiration: 86400000

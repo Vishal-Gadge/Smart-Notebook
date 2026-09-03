@@ -81,7 +81,6 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
 
         // 5. Add userId, roles to headers so downstream services can use it and secret so they can identify
         String roles = claims.get("roles").toString();
-        System.out.println("Roles are :"+roles);
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
                 .header("X-Internal-Secret",internalSecret)
                 .header("X-User-Id",String.valueOf(userId))

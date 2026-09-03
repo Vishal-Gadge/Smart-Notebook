@@ -7,8 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-//Goes to auth-service/** through gateway
-@FeignClient(name = "api-gateway", path = "/auth")
+//Goes to auth-service/** directly without gateway
+@FeignClient(name = "auth-service")
 public interface AuthClient {
 
     @GetMapping("/api/profile")
