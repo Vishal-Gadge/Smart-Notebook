@@ -35,6 +35,7 @@ eureka:
       defaultZone: ${EUREKA_URL}
   instance:
     hostname: ${EUREKA_INSTANCE_HOSTNAME}
+    instance-id: ${EUREKA_INSTANCE_HOSTNAME}:${spring.application.name}:${server.port}
     prefer-ip-address: false
     non-secure-port: 443
     non-secure-port-enabled: false
