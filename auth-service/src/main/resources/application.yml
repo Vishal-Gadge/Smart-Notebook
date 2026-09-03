@@ -17,6 +17,10 @@ spring:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      max-lifetime: 180000        # 3 min — evict connections before the DB server kills them
+      connection-timeout: 20000
+      validation-timeout: 5000
 
   jpa:
     hibernate:
