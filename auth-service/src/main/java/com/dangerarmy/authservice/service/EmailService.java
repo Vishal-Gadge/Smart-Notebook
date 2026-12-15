@@ -5,21 +5,19 @@ import com.dangerarmy.authservice.model.UserModel;
 import com.dangerarmy.authservice.model.VerifyUser;
 import com.dangerarmy.authservice.repo.UserRepo;
 import com.dangerarmy.authservice.repo.VerifyUserRepo;
-import com.sendgrid.Method;
-import com.sendgrid.Request;
-import com.sendgrid.Response;
-import com.sendgrid.SendGrid;
-import com.sendgrid.helpers.mail.Mail;
-import com.sendgrid.helpers.mail.objects.Content;
-import com.sendgrid.helpers.mail.objects.Email;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -32,103 +30,96 @@ import java.util.Optional;
 @Slf4j
 public class EmailService {
 
-    private final SendGrid sendGrid;
+    private final JavaMailSender mailSender;
     private final UserRepo userRepo;
     private final VerifyUserRepo verifyUserRepo;
     private final RedisRateLimiter redisRateLimiter;
 
-    @Value("${app.base-url}")
-    private String baseUrl;
-
-    @Value("${sendgrid.from.email}")
+    @Value("${app.mail-from}")
     private String from;
 
     @Async
-    public void sendVerificationEmail(String email, String token) {
+    public void sendVerificationEmail(String email , String verificationToken){
+
         String subject = "Email verification";
+        String path = "/html/verifyEmail.html";
         String message = "Click the button below to verify your email address:";
-
-        try {
-            String actionUrl = UriComponentsBuilder
-                    .fromHttpUrl(baseUrl)
-                    .path("/auth/html/verifyEmail.html")
-                    .queryParam("token", token)
-                    .toUriString();
-
-            String content = """
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;\s
-                border-radius: 8px; background-color: #f9f9f9; text-align: center;">
-                    <h2 style="color: #333;">%s</h2>
-                    <p style="font-size: 16px; color: #555;">%s</p>
-                    <a href="%s" style="display: inline-block; margin: 20px 0; padding: 10px 20px; font-size: 16px;\s
-                    color: #fff; background-color: #007bff; text-decoration: none;">verify</a>
-                    <p style="font-size: 14px; color: #777;">Or click the link:</p>
-                    <p style="font-size: 14px; color: #007bff;">%s</p>
-                    <p style="font-size: 12px; color: #aaa;">This is an automated message. Please do not reply.</p>
-                </div>
-            \s""".formatted(subject, message, actionUrl, actionUrl);
-
-            Email fromEmail = new Email(from);
-            Email toEmail = new Email(email);
-            Content htmlContent = new Content("text/html", content);
-            Mail mail = new Mail(fromEmail, subject, toEmail, htmlContent);
-
-            Request request = new Request();
-            request.setMethod(Method.POST);
-            request.setEndpoint("mail/send");
-            request.setBody(mail.build());
-
-            Response response = sendGrid.api(request);
-
-            if (response.getStatusCode() >= 400) {
-                log.error("Verification email failed for :{} - status:{} body:{}",
-                        maskEmail(email), response.getStatusCode(), response.getBody());
-            } else {
-                log.info("Verification email has been sent to email :{}", maskEmail(email));
-            }
-
-        } catch (Exception e) {
-            log.error("Verification email send failed for :{} - reason:{}", maskEmail(email), e.getMessage(), e);
-        }
+        sendVerEmail(email,verificationToken,subject,path,message);
     }
 
-    @Async
-    public void sendVerificationOtp(String email, String otp) {
-        String subject = "Forgot Password Verification";
-        String message = "Enter this OTP to verify its you";
+    private void sendVerEmail(String email, String token, String subject, String path, String message) {
 
-        try {
+        try{
+            String actionUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .path(path)
+                    .queryParam("token",token)
+                    .toUriString();
+
             String content = """
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;\s
                     border-radius: 8px; background-color: #f9f9f9; text-align: center;">
                         <h2 style="color: #333;">%s</h2>
                         <p style="font-size: 16px; color: #555;">%s</p>
-                        <p style="font-size: 16px; color: #555;">%s</p>
+                        <a href="%s" style="display: inline-block; margin: 20px 0; padding: 10px 20px; font-size: 16px;\s
+                        color: #fff; background-color: #007bff; text-decoration: none;">verify</a>
+                        <p style="font-size: 14px; color: #777;">Or click the link:</p>
+                        <p style="font-size: 14px; color: #007bff;">%s</p>
                         <p style="font-size: 12px; color: #aaa;">This is an automated message. Please do not reply.</p>
                     </div>
-               \s""".formatted(subject, message, otp);
+               \s""".formatted(subject,message,actionUrl,actionUrl);
 
-            Email fromEmail = new Email(from);
-            Email toEmail = new Email(email);
-            Content htmlContent = new Content("text/html", content);
-            Mail mail = new Mail(fromEmail, subject, toEmail, htmlContent);
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
 
-            Request request = new Request();
-            request.setMethod(Method.POST);
-            request.setEndpoint("mail/send");
-            request.setBody(mail.build());
+            helper.setTo(email);
+            helper.setSubject(subject);
+            helper.setFrom(from);
+            helper.setText(content, true);
+            mailSender.send(mimeMessage);
+            log.info("Verification email has been sent to email :{}",maskEmail(email));
+        }catch (MailException e){
+            log.error("Verification Email was not sent to :{}",maskEmail(email), e);
+//            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
+        } catch (MessagingException e) {
+            log.error("Verification Email was not created for email :{} cause :{}",maskEmail(email), e.getCause().toString());
+//            throw new RuntimeException("Email was not created",e);
+        }
+    }
 
-            Response response = sendGrid.api(request);
+    @Async
+    public void sendVerificationOtp(String email , String otp){
+        String subject = "Forgot Password Verification";
+        String message = "Enter this OTP to verify its you";
+        sendVerOtp(email, otp , subject, message);
+    }
 
-            if (response.getStatusCode() >= 400) {
-                log.error("Forgot Password Verification OTP email was not sent to email :{} - status:{} body:{}",
-                        maskEmail(email), response.getStatusCode(), response.getBody());
-            } else {
-                log.info("Forgot Password Verification OTP email has been sent to email :{}", maskEmail(email));
-            }
+    public void sendVerOtp(String email, String otp , String subject , String message){
+        try {
+            String content = """
+                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;\s
+                        border-radius: 8px; background-color: #f9f9f9; text-align: center;">
+                            <h2 style="color: #333;">%s</h2>
+                            <p style="font-size: 16px; color: #555;">%s</p>
+                            <p style="font-size: 16px; color: #555;">%s</p>
+                            <p style="font-size: 12px; color: #aaa;">This is an automated message. Please do not reply.</p>
+                        </div>
+                   \s""".formatted(subject,message,otp);
 
-        } catch (Exception e) {
-            log.error("Forgot Password Verification OTP email was not sent to email :{} - reason:{}", maskEmail(email), e.getMessage(), e);
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
+
+            helper.setTo(email);
+            helper.setSubject(subject);
+            helper.setFrom(from);
+            helper.setText(content, true);
+            mailSender.send(mimeMessage);
+            log.info("Forgot Password Verification OTP email has been sent to email :{}",maskEmail(email));
+        } catch (MailException e){
+            log.error("Forgot Password Verification OTP email was not sent to :{} cause :{}",maskEmail(email), e.getCause().toString());
+            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
+        } catch (MessagingException e) {
+            log.error("Forgot Password Verification OTP email was not created for email :{} cause :{}",maskEmail(email), e.getCause().toString());
+            throw new RuntimeException("Email was not created",e);
         }
     }
 
@@ -150,29 +141,24 @@ public class EmailService {
 
     public void sendMail(String email, String subject, String message) {
         try {
-            Email fromEmail = new Email(from);
-            Email toEmail = new Email(email);
-            Content htmlContent = new Content("text/html", message);
-            Mail mail = new Mail(fromEmail, subject, toEmail, htmlContent);
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage);
 
-            Request request = new Request();
-            request.setMethod(Method.POST);
-            request.setEndpoint("mail/send");
-            request.setBody(mail.build());
-
-            Response response = sendGrid.api(request);
-
-            if (response.getStatusCode() >= 400) {
-                log.error("Email for {} was not sent to email :{} - status:{} body:{}",
-                        subject, maskEmail(email), response.getStatusCode(), response.getBody());
-            } else {
-                log.info("Email for {} has been sent to email :{}", subject, maskEmail(email));
-            }
-
-        } catch (Exception e) {
-            log.error("Email for {} was not sent to email :{} - reason:{}", subject, maskEmail(email), e.getMessage(), e);
+            helper.setTo(email);
+            helper.setFrom(from);
+            helper.setSubject(subject);
+            helper.setText(message , true);
+            mailSender.send(mimeMessage);
+            log.info("Email for {} has been sent to email :{}",subject, maskEmail(email));
+        } catch (MailException e){
+            log.error("Email for {} was not sent to email :{} cause :{}",subject, maskEmail(email), e.getCause().toString());
+            throw new UnknownHostException("Email Service unavailable, Check your internet or Try again later");
+        }catch (MessagingException e) {
+            log.error("Email for {} was not created for email :{} cause :{}",subject, maskEmail(email), e.getCause().toString());
+            throw new RuntimeException("Email was not created",e);
         }
     }
+
 
 
     //Email controller work
@@ -190,13 +176,13 @@ public class EmailService {
             if(dbVerifyUser.getExpiresAt().before(new Date(System.currentTimeMillis()))){
                 log.error("Verification token is invalid for userId :{} and expired at :{}",
                         dbVerifyUser.getUserModel().getId(), dbVerifyUser.getExpiresAt());
-                throw new InvalidTokenException("verification link or token is invalid");
+                throw new ExpiredTokenException("Token has been expired");
             }
             dbVerifyUser.setVerified(true);
             dbVerifyUser.setToken(null);
             dbVerifyUser.setExpiresAt(null);
             verifyUserRepo.save(dbVerifyUser);
-            log.info("User with userId :{} verified themself using email",dbVerifyUser.getUserModel().getId());
+            log.info("User with userId :{} verified themself using email with token :{}",dbVerifyUser.getUserModel().getId(), token);
     }
 
 
@@ -206,7 +192,7 @@ public class EmailService {
         Optional<UserModel> dbuser = userRepo.findByEmail(email);
         if(dbuser.isEmpty()) {
             log.warn("User not found for resend email :{}",maskEmail(email));
-            throw new UsernameNotFoundException("If an account exists and is unverified, a new verification link has been sent");
+            throw new UsernameNotFoundException("User not found , Go signup first");
         }
 
         VerifyUser verifyUser = verifyUserRepo.findByUserModel(dbuser.orElseThrow());

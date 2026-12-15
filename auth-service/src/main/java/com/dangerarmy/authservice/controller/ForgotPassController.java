@@ -7,26 +7,27 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
 @RestController
 @Slf4j
-@RequestMapping("/req")
 public class ForgotPassController {
 
     @Autowired
     private ForgotPassService forgotPassService;
 
-    @PostMapping("/forgotPass")
+    @PostMapping("/req/forgotPass")
     public ResponseEntity<Map<String, String>> forgotPassword(@RequestBody UserRequest userRequest,
                                                               HttpServletRequest httpRequest){
         forgotPassService.forgotPassword(userRequest, httpRequest);
         return ResponseEntity.ok(Map.of("message","If User present for the email, OTP has been sent"));
     }
 
-    @PostMapping("/verify/forgotPass")
+    @PostMapping("/req/verify/forgotPass")
     public ResponseEntity<Map<String,String>> verifyForgotPass(@RequestBody ForgotPassRequest request,
                                                                HttpServletRequest httpRequest){
         forgotPassService.verifyForgotPass(request.getOtp() , httpRequest);

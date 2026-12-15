@@ -2,3 +2,6 @@
 .idea
 target
 *.iml
+.github
+render.yaml
+.vscode

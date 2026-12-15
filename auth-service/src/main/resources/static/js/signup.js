@@ -57,7 +57,7 @@ if(signupBtn != null){
                 showResult.style.color = 'rgb(0, 226, 255)';
                 setTimeout(() => {
                     window.location.href = '/auth/req/login';
-                }, 15000);
+                }, 10000);
             }else{
                 console.error(result.message);
                 signupBtnText.textContent = 'Sign up';

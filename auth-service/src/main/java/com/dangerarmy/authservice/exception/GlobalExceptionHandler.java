@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExpiredTokenException.class)
     public ResponseEntity<Map<String, String>> handleExpiredToken(ExpiredTokenException e){
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        return ResponseEntity.status(HttpStatus.GONE)
                 .body(Map.of("message",e.getMessage()));
     }
 
@@ -39,6 +39,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UnknownHostException.class)
     public ResponseEntity<Map<String, String>> handleUnknownHost(UnknownHostException e){
+        log.warn("UnknownHostException was hit {}",e.getCause().toString());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of("message",e.getMessage()));
     }
@@ -51,7 +52,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExpiredEmailException.class)
     public ResponseEntity<?> handleExpiredEmail(ExpiredEmailException e){
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .body(Map.of("message",e.getMessage()));
     }
 

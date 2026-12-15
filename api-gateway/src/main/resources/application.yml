@@ -1,18 +1,6 @@
 server:
   port: ${PORT:8080}
 
-eureka:
-  client:
-    service-url:
-      defaultZone: ${EUREKA_URL}
-  instance:
-    hostname: ${EUREKA_INSTANCE_HOSTNAME}
-    instance-id: ${EUREKA_INSTANCE_HOSTNAME}:${spring.application.name}:${server.port}
-    prefer-ip-address: false
-    non-secure-port: 443
-    non-secure-port-enabled: false
-    secure-port: 443
-    secure-port-enabled: true
 
 spring:
   application:
@@ -21,7 +9,6 @@ spring:
   data:
     redis:
       url: ${REDIS_URL}
-      time-to-live: 3600000
 
   cloud:
     gateway:
@@ -60,13 +47,10 @@ jwt:
 internal:
   secret: ${INTERNAL_SECRET}
 
-
-management:
-  health:
-    mail:
-      enabled: false
-    redis:
-      enabled: true
-  endpoint:
-    health:
-      show-details: always
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME}
+    instance-id: ${EUREKA_INSTANCE_HOSTNAME}:${spring.application.name}:${server.port}

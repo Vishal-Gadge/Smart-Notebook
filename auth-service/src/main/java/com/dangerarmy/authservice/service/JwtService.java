@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import com.dangerarmy.authservice.repo.UserRolesRepo;
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 import java.util.Date;
@@ -40,24 +39,11 @@ public class JwtService {
         claims.put("email",user.getEmail());
         claims.put("roles",userRolesRepo.getRoles(user.getId()));
         return Jwts.builder()
-                    .claims(claims)
-                    .subject(user.getEmail())
-                    .issuedAt(new Date(System.currentTimeMillis()))
-                    .expiration(new Date(System.currentTimeMillis()+expiration))
-                    .signWith(key)
-                    .compact();
+                .claims(claims)
+                .subject(user.getEmail())
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis()+expiration))
+                .signWith(key)
+                .compact();
     }
-
-    public Claims extractClaims(String token){
-        return Jwts.parser()
-                .verifyWith(key)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-    }
-
-    public String getUsername(Claims claims) {
-        return claims.getSubject();
-    }
-
 }

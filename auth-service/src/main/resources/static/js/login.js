@@ -40,9 +40,9 @@ if(loginBtn != null){
                 showResult.style.display = 'block';
                 showResult.style.color = 'rgb(0, 226, 255)';
                 setTimeout(() => {
-                    //this redirect goes to note service through gateway
+                    //redirect to note service through gateway
                     window.location.href = '/notes/';
-                }, 3000);
+                }, 5000);
             }else{
                 console.error(result.message);
                 btnText.textContent = 'Log in';

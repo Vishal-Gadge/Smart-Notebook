@@ -1,8 +1,5 @@
 server:
   port: ${PORT:8082}
-  error:
-    include-message: always
-    include-binding-errors: always
 
 spring:
   application:
@@ -11,7 +8,6 @@ spring:
   data:
     redis:
       url: ${REDIS_URL}
-      time-to-live: 3600000
 
   datasource:
     url: ${SPRING_DATASOURCE_URL}
@@ -19,12 +15,13 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
 
   jpa:
+    open-in-view: false
+    show-sql: ${SPRING_JPA_SHOW_SQL:false}
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${SPRING_JPA_DDL_AUTO:validate}
     properties:
       hibernate:
-        format_sql: true
-    open-in-view: false
+        format_sql: ${SPRING_JPA_FORMAT_SQL:false}
 
   cloud:
     openfeign:
@@ -44,18 +41,3 @@ eureka:
   instance:
     hostname: ${EUREKA_INSTANCE_HOSTNAME}
     instance-id: ${EUREKA_INSTANCE_HOSTNAME}:${spring.application.name}:${server.port}
-    prefer-ip-address: false
-    non-secure-port: 443
-    non-secure-port-enabled: false
-    secure-port: 443
-    secure-port-enabled: true
-
-management:
-  health:
-    mail:
-      enabled: false
-    redis:
-      enabled: true
-  endpoint:
-    health:
-      show-details: always
